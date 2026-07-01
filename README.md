@@ -1,76 +1,77 @@
-# Image Processing-Based Motion Sensing with Telegram
-> Real-time object detection and motion alerts via Telegram
+# Pet Health Monitor: Anomaly Detection via Computer Vision
 
-Image Processing-Based Motion Sensing with Telegram is an intelligent surveillance system built using Python, OpenCV, and deep learning. It leverages real-time video processing and object detection to identify motion from humans, cats, and dogs, and sends automated alerts (images or videos) directly to a Telegram chat via a bot interface. This project is ideal for security, home automation, or pet monitoring applications, offering an interactive and responsive way to track activity through a simple yet powerful communication channel.
+> Real-time physical anomaly detection (tremors & retching) with local logging and Telegram alerts.
+
+**Pet Health Monitor** is an intelligent, edge-computing surveillance system built using Python, OpenCV, and a custom heuristic classifier. Designed for pets in post-surgical recovery or vulnerable medical states, it leverages real-time video processing to track the animal and analyze dense optical flow to detect physical anomalies like strong tremors or digestive spasms (retching/vomiting). 
+
+To guarantee privacy, all video processing runs locally without relying on cloud computation. It features a modern GUI and offers a **"Clinical Mode"** (for local CSV logging) and an **"Away Mode"** (for instant push notifications via Telegram).
 
 ## 🚀 How It Works
 
-- 📷 **Capture**: Continuously captures video frames.
-- 🔍 **Detect**: Compares consecutive frames to detect motion.
-- 📡 **Notify**: If motion is detected:
-  - Takes a snapshot.
-  - Sends a Telegram alert with the image.
+* 📷 **Capture & Preprocess**: Captures video frames and applies Frame Skipping and ROI resizing (Edge Computing techniques) to maintain low latency (<100ms).
+* 🔍 **Track**: Uses a pre-trained **MobileNet SSD** for initial detection and seamlessly transfers coordinates to a **CSRT Tracker** for stable, continuous monitoring.
+* 🧠 **Analyze**: Applies MOG2 Background Subtraction and Farneback Dense Optical Flow to calculate movement vectors, crossing rates, and vertical oscillation.
+* 📡 **Notify**: If an anomaly (Tremor or Retching) is detected:
+    * Logs the event locally in a `reporte_incidencias.csv` file.
+    * Sends an automatic push notification via a Telegram Bot (if Away Mode is active).
 
-## ✨ Key Features:
+## ✨ Key Features
 
-- ⏱️ Real-time motion detection
-- 🧠 Frame differencing using OpenCV
-- 🤖 Telegram bot integration for instant alerts
-- 📸 Captures and sends a snapshot when motion is detected
-- 💻 Lightweight – runs on Raspberry Pi or PC
-  
-## ⚙️ Setup instructions:
+* ⏱️ **Real-time Heuristic Detection**: Mathematically isolates spasmodic patterns without requiring massive clinical datasets.
+* 🖥️ **Modern GUI**: Built with `CustomTkinter` featuring dark mode, camera selection, and live log monitoring.
+* 🧵 **Multithreaded Architecture**: Separates the OpenCV processing loop from the UI thread to prevent freezing.
+* 🔒 **Privacy-First**: No video is uploaded to the cloud; all computer vision tasks run on local hardware.
+* 🤖 **Telegram Integration**: Instant alerts delivered directly to your phone.
+
+---
+
+## ⚙️ Setup Instructions
 
 ### Clone the repository
-   ```bash
-   git clone https://github.com/nivi2407/Image-Processing-Based-Motion-Sensing-with-Telegram.git
-   cd Image-Processing-Based-Motion-Sensing-with-Telegram
-```
-### Install dependencies:
-```bash
-pip install opencv-python imutils numpy telepot
-```
+
+*(Note: You will also need the `MobileNet **SSD** deploy.prototxt.txt` and `deploy.caffemodel` files in your project directory).*
 
 ### 🤖 Telegram Bot Setup
 
-1. Go to [@BotFather](https://t.me/BotFather) on Telegram.
-2. Type `/newbot` and follow the prompts.
-3. Copy the **Bot Token** given by BotFather.
-4. Get your **Chat ID** via [@userinfobot](https://t.me/userinfobot).
+## Go to **@BotFather** on Telegram.
 
-```python
-BOT_TOKEN = 'your-telegram-bot-token'
-CHAT_ID = 'your-chat-id'
+## Type `/newbot`, choose a name, and follow the prompts. ## Copy the Bot Token provided by BotFather. ## Start a chat with your new bot and send a test message (e.g., *Hello*). ## Get your personal Chat ID by talking to **@userinfobot**. ## Open the main Python script and update the global variables:
+
+```python # --- Telegram Configuration --- TELEGRAM_BOT_TOKEN = *your-telegram-bot-token* TELEGRAM_CHAT_ID = *your-chat-id*
+
 ```
 
-### Commands to use:
-| Command  | Description                       |
-|----------|-----------------------------------|
-| `/image` | Captures and sends a frame        |
-| `/video` | Sends a 10-second video clip      |
-| `/help`  | Lists available commands          |
+---
 
-## Snapshots:
+## 💻 Usage Modes
 
-| Cat Detection | Dog Detection |
-|---------------|---------------|
-| ![Cat](https://github.com/nivi2407/IMAGE-PROCESSING-BASED-MOTION-SENSING-WITH-TELEGRAM/assets/79712578/8cde14a5-5d36-4e1b-8d9b-f4cbc0043a29) | ![Dog](https://github.com/nivi2407/IMAGE-PROCESSING-BASED-MOTION-SENSING-WITH-TELEGRAM/assets/79712578/514288d3-f9d1-44ab-887b-fb11008530d0) |
+| Mode | Description |
+| --- | --- |
+| **Modo Clínica (Local)** | Designed for veterinary environments. Records anomalies exclusively in a local `reporte_incidencias.csv` file for medical review. Alerts are displayed in the GUI console. |
+| **Modo Ausente (Telegram)** | Designed for working pet owners. In addition to local logging, it triggers an HTTP POST request to the Telegram API, sending an instant alert to the user's mobile device. |
 
-| Image Retrieval | Video Retreival |
-|------------------|------------------|
-| ![imageretreival](https://github.com/nivi2407/IMAGE-PROCESSING-BASED-MOTION-SENSING-WITH-TELEGRAM/assets/79712578/9dcdd30d-867a-44e6-8d60-5713e9be4462) | ![Videoretreival](https://github.com/nivi2407/IMAGE-PROCESSING-BASED-MOTION-SENSING-WITH-TELEGRAM/assets/79712578/2c08536e-0e7b-48c2-8647-8d3ffd3bdbd3) |
+---
+
+## 📸 Snapshots
+
+- **Cat Tracking (**CSRT**)**
+- **Anomaly Detection (Alert)**
+
+*(Note: Replace snapshot URLs with actual screenshots of your CustomTkinter interface and Telegram alerts)*
+
+---
 
 ## 🧰 Technologies Used
 
-| Area                   | Technology                 |
-|------------------------|----------------------------|
-| Programming Language   | Python                     |
-| Computer Vision        | OpenCV, imutils            |
-| Deep Learning Model    | MobileNet SSD (Caffe)      |
-| Bot Integration        | Telegram + telepot         |
-| Utilities              | NumPy, time, datetime      |
+| Area | Technology |
+| --- | --- |
+| **Programming Language** | Python 3 |
+| **Computer Vision** | OpenCV, Dense Optical Flow (Farneback) |
+| **Object Tracking** | MobileNet SSD (Caffe), CSRT Tracker |
+| **GUI Framework** | CustomTkinter, Pillow |
+| **Bot Integration** | Telegram API (via requests) |
+| **Concurrency** | threading, queue |
 
-## 📖 Citation
+```
 
-[![DOI](https://zenodo.org/badge/DOI/10.1063/5.0203719.svg)](https://doi.org/10.1063/5.0203719)
-
+```
